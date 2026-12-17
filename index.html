@@ -1,0 +1,1496 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>CALCULADORA DE PENAS</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#1e3a6d" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Calc. Penas" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <style>
+    :root {
+      --bg: #eef2f7;
+      --card: #ffffff;
+      --primary: #1e3a6d;
+      --primary-hover: #162c54;
+      --primary-soft: #edf2fa;
+      --text: #1b2432;
+      --muted: #5c677d;
+      --border: #d5dce6;
+      --soft-box: #f5f7fa;
+      --btn-sec-bg: #e2e7ef;
+      --btn-sec-hover: #d5dde8;
+      --danger: #b42318;
+      --danger-soft: #fef3f2;
+      --ok: #067647;
+      --ok-soft: #ecfdf3;
+      --warn: #b54708;
+      --warn-soft: #fffaeb;
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      min-height: 100vh;
+      padding: 18px 12px 32px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+    }
+
+    .app-card {
+      width: 100%;
+      max-width: 520px;
+      background: var(--card);
+      border-radius: 20px;
+      box-shadow: 0 8px 28px rgba(17, 34, 68, 0.08);
+      padding: 26px 20px 24px;
+    }
+
+    .header {
+      margin-bottom: 20px;
+    }
+
+    .header h1 {
+      font-size: 1.55rem;
+      font-weight: 800;
+      color: #16294a;
+      letter-spacing: -0.01em;
+      margin-bottom: 6px;
+    }
+
+    .header p {
+      font-size: 0.96rem;
+      color: var(--muted);
+    }
+
+    .hechos-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+
+    .hecho-card {
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      background: #ffffff;
+    }
+
+    .hecho-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid #edf0f5;
+    }
+
+    .hecho-title-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .hecho-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .badge-ideal {
+      font-size: 0.72rem;
+      font-weight: 600;
+      background: var(--primary-soft);
+      color: var(--primary);
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .btn-remove-hecho {
+      background: transparent;
+      border: none;
+      color: var(--danger);
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 4px 6px;
+      border-radius: 6px;
+    }
+
+    .btn-remove-hecho:hover {
+      background: var(--danger-soft);
+    }
+
+    .delitos-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .delito-box {
+      background: var(--soft-box);
+      border: 1px solid #e3e8f0;
+      border-radius: 12px;
+      padding: 12px;
+      position: relative;
+    }
+
+    .delito-top-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .delito-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .btn-remove-delito {
+      background: transparent;
+      border: none;
+      color: var(--danger);
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 2px 6px;
+      border-radius: 6px;
+    }
+
+    .btn-remove-delito:hover {
+      background: var(--danger-soft);
+    }
+
+    /* Searchable Dropdown */
+    .combo-wrap {
+      position: relative;
+      width: 100%;
+    }
+
+    .combo-trigger {
+      width: 100%;
+      min-height: 44px;
+      background: #ffffff;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 34px 9px 12px;
+      font-size: 0.92rem;
+      color: var(--text);
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      position: relative;
+      transition: border-color 0.15s ease;
+    }
+
+    .combo-trigger:hover,
+    .combo-trigger.open {
+      border-color: var(--primary);
+    }
+
+    .combo-trigger::after {
+      content: "";
+      position: absolute;
+      right: 13px;
+      top: 50%;
+      width: 8px;
+      height: 8px;
+      border-right: 2px solid var(--muted);
+      border-bottom: 2px solid var(--muted);
+      transform: translateY(-65%) rotate(45deg);
+      transition: transform 0.15s ease;
+    }
+
+    .combo-trigger.open::after {
+      transform: translateY(-35%) rotate(-135deg);
+    }
+
+    .combo-placeholder {
+      color: #8490a3;
+    }
+
+    .combo-selected-name {
+      font-weight: 600;
+      color: var(--text);
+      font-size: 0.91rem;
+    }
+
+    .combo-selected-meta {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 1px;
+    }
+
+    .combo-panel {
+      display: none;
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: calc(100% + 5px);
+      background: #ffffff;
+      border: 1.5px solid var(--primary);
+      border-radius: 12px;
+      box-shadow: 0 12px 28px rgba(17, 34, 68, 0.16);
+      z-index: 60;
+      overflow: hidden;
+    }
+
+    .combo-panel.open {
+      display: block;
+    }
+
+    .combo-search-box {
+      padding: 8px;
+      border-bottom: 1px solid #e6ebf2;
+      background: #f9fafc;
+    }
+
+    .combo-search-input {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.9rem;
+      outline: none;
+      color: var(--text);
+      background: #ffffff;
+    }
+
+    .combo-search-input:focus {
+      border-color: var(--primary);
+    }
+
+    .combo-count {
+      font-size: 0.74rem;
+      color: var(--muted);
+      margin-top: 5px;
+      padding-left: 2px;
+    }
+
+    .combo-list {
+      max-height: 270px;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .combo-group-title {
+      position: sticky;
+      top: 0;
+      background: #edf2fa;
+      color: var(--primary);
+      font-size: 0.73rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      padding: 6px 12px;
+      border-bottom: 1px solid #dce5f2;
+      z-index: 2;
+    }
+
+    .combo-item {
+      width: 100%;
+      text-align: left;
+      background: #ffffff;
+      border: none;
+      border-bottom: 1px solid #f0f3f7;
+      padding: 9px 12px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .combo-item:hover {
+      background: #f3f7fd;
+    }
+
+    .combo-item.selected {
+      background: #e8f0fc;
+    }
+
+    .combo-item-title {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .combo-item-sub {
+      font-size: 0.77rem;
+      color: var(--muted);
+    }
+
+    .combo-empty {
+      padding: 16px 12px;
+      text-align: center;
+      font-size: 0.86rem;
+      color: var(--muted);
+    }
+
+    /* Custom crime inputs */
+    .custom-fields {
+      margin-top: 10px;
+      padding: 10px;
+      background: #ffffff;
+      border: 1px dashed var(--border);
+      border-radius: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .custom-input {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.88rem;
+    }
+
+    .custom-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .custom-col label {
+      display: block;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .custom-ymd {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 4px;
+    }
+
+    .custom-ymd input {
+      width: 100%;
+      padding: 6px 5px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 0.83rem;
+      text-align: center;
+    }
+
+    .custom-perpetua-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    /* Modifier pills */
+    .mods-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+      margin-top: 10px;
+    }
+
+    .mod-btn {
+      border: 1.5px solid var(--border);
+      background: #ffffff;
+      color: var(--text);
+      border-radius: 9px;
+      padding: 8px 8px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.14s ease;
+      line-height: 1.25;
+    }
+
+    .mod-btn small {
+      display: block;
+      font-size: 0.7rem;
+      font-weight: 500;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .mod-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .mod-btn.active small {
+      color: #d6e2f5;
+    }
+
+    .mod-btn:disabled {
+      opacity: 0.48;
+      cursor: not-allowed;
+      background: #eef1f5;
+    }
+
+    .delito-preview {
+      margin-top: 9px;
+      font-size: 0.81rem;
+      color: var(--primary);
+      font-weight: 600;
+      background: #edf2fa;
+      padding: 6px 10px;
+      border-radius: 8px;
+    }
+
+    .btn-add-ideal {
+      margin-top: 10px;
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1.5px dashed #a9bad4;
+      background: #f8fafd;
+      color: var(--primary);
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .btn-add-ideal:hover {
+      background: #edf2fa;
+    }
+
+    .btn-add-hecho {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: #ffffff;
+      color: var(--primary);
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      margin-bottom: 16px;
+      transition: all 0.15s ease;
+    }
+
+    .btn-add-hecho:hover {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 15px 16px;
+      border-radius: 12px;
+      border: none;
+      background: var(--primary);
+      color: #ffffff;
+      font-size: 0.96rem;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      cursor: pointer;
+      margin-bottom: 10px;
+      transition: background 0.15s ease;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-secondary {
+      width: 100%;
+      padding: 13px 16px;
+      border-radius: 12px;
+      border: none;
+      background: var(--btn-sec-bg);
+      color: var(--text);
+      font-size: 0.94rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .btn-secondary:hover {
+      background: var(--btn-sec-hover);
+    }
+
+    /* Result box */
+    .result-card {
+      display: none;
+      margin-top: 18px;
+      border: 1.5px solid #c5d4eb;
+      background: #f7faff;
+      border-radius: var(--radius);
+      padding: 16px;
+    }
+
+    .result-card.visible {
+      display: block;
+    }
+
+    .result-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .result-scale {
+      font-size: 1.32rem;
+      font-weight: 800;
+      color: var(--primary);
+      margin-bottom: 10px;
+    }
+
+    .alerts-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .alert-pill {
+      font-size: 0.81rem;
+      font-weight: 600;
+      padding: 7px 10px;
+      border-radius: 8px;
+    }
+
+    .alert-ok {
+      background: var(--ok-soft);
+      color: var(--ok);
+    }
+
+    .alert-warn {
+      background: var(--warn-soft);
+      color: var(--warn);
+    }
+
+    .alert-danger {
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    .breakdown {
+      border-top: 1px solid #dbe4f2;
+      padding-top: 10px;
+      font-size: 0.84rem;
+      color: #364152;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .breakdown-item {
+      background: #ffffff;
+      border: 1px solid #e4eaf3;
+      border-radius: 8px;
+      padding: 8px 10px;
+    }
+
+    .btn-copy {
+      margin-top: 12px;
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1.5px solid var(--primary);
+      background: #ffffff;
+      color: var(--primary);
+      font-size: 0.86rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-copy:hover {
+      background: var(--primary-soft);
+    }
+
+    /* Rules box */
+    .rules-box {
+      margin-top: 18px;
+      background: var(--soft-box);
+      border-radius: var(--radius);
+      padding: 15px 16px;
+      color: var(--muted);
+      font-size: 0.84rem;
+      line-height: 1.55;
+    }
+
+    .rules-box strong {
+      display: block;
+      color: #344054;
+      font-size: 0.88rem;
+      margin-bottom: 6px;
+    }
+
+    .rules-box ul {
+      padding-left: 17px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .footer-brand {
+      margin-top: 18px;
+      text-align: center;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: #7c8798;
+      letter-spacing: 0.02em;
+    }
+  </style>
+</head>
+<body>
+  <main class="app-card">
+    <header class="header">
+      <h1>CALCULADORA DE PENAS.</h1>
+      <p>Seleccioná los delitos para calcular la escala penal.</p>
+    </header>
+
+    <section id="hechosContainer" class="hechos-list"></section>
+
+    <button type="button" id="btnAddHecho" class="btn-add-hecho">
+      + Agregar otro hecho (Concurso Real - Art. 55)
+    </button>
+
+    <button type="button" id="btnCalcular" class="btn-primary">
+      CALCULAR ESCALA PENAL
+    </button>
+
+    <button type="button" id="btnLimpiar" class="btn-secondary">
+      Limpiar cálculo
+    </button>
+
+    <section id="resultCard" class="result-card" aria-live="polite">
+      <div class="result-label">Escala penal resultante</div>
+      <div id="resultScale" class="result-scale"></div>
+      <div id="resultAlerts" class="alerts-list"></div>
+      <div id="resultBreakdown" class="breakdown"></div>
+      <button type="button" id="btnCopiar" class="btn-copy">Copiar resumen para escrito</button>
+    </section>
+
+    <section class="rules-box">
+      <strong>Reglas configuradas:</strong>
+      <ul>
+        <li>Tentativa (Art. 42/44) y Participación secundaria (Art. 46): criterio Plenario "Villarino" / CSJN (reduce 1/2 del mínimo y 1/3 del máximo; perpetua pasa a 10 a 15 años).</li>
+        <li>Agravantes genéricos (Arts. 41 bis y 41 quater): incrementan en 1/3 el mínimo y el máximo antes de las reducciones.</li>
+        <li>Concurso ideal (Art. 54): dentro de un mismo hecho absorbe la pena mayor.</li>
+        <li>Concurso real (Art. 55): mínimo mayor y suma aritmética de los máximos con tope legal de 50 años (o absorción de perpetua, Art. 56).</li>
+      </ul>
+    </section>
+
+    <footer class="footer-brand">By Rodrigo Vazzana</footer>
+  </main>
+
+  <script>
+    // Unidad interna: días (1 año = 360 días, 1 mes = 30 días)
+    const D = {
+      d: (n) => n,
+      m: (n) => n * 30,
+      a: (n) => n * 360
+    };
+    const TOPE_50 = D.a(50);
+
+    // Catálogo completo del Libro II CP Argentino (Títulos I a XIII) + Ley 23.737
+    const CATALOGO = [
+      // TÍTULO I - DELITOS CONTRA LAS PERSONAS
+      { id: "cp79", titulo: "Título I — Delitos contra las personas", art: "Art. 79", nombre: "Homicidio simple", min: D.a(8), max: D.a(25), perpetua: false, permite41bis: true },
+      { id: "cp80", titulo: "Título I — Delitos contra las personas", art: "Art. 80", nombre: "Homicidio agravado (femicidio, vínculo, alevosía, criminis causa, etc.)", min: 0, max: 0, perpetua: true, permite41bis: false },
+      { id: "cp81_1a", titulo: "Título I — Delitos contra las personas", art: "Art. 81 inc. 1° a)", nombre: "Homicidio en estado de emoción violenta", min: D.a(1), max: D.a(6), perpetua: false, permite41bis: true },
+      { id: "cp81_1b", titulo: "Título I — Delitos contra las personas", art: "Art. 81 inc. 1° b)", nombre: "Homicidio preterintencional", min: D.a(1), max: D.a(6), perpetua: false, permite41bis: true },
+      { id: "cp82", titulo: "Título I — Delitos contra las personas", art: "Art. 82", nombre: "Homicidio en emoción violenta o preterintencional agravado por el vínculo", min: D.a(10), max: D.a(25), perpetua: false, permite41bis: true },
+      { id: "cp83", titulo: "Título I — Delitos contra las personas", art: "Art. 83", nombre: "Instigación o ayuda al suicidio", min: D.a(1), max: D.a(4), perpetua: false, permite41bis: false },
+      { id: "cp84", titulo: "Título I — Delitos contra las personas", art: "Art. 84", nombre: "Homicidio culposo (básico)", min: D.a(1), max: D.a(5), perpetua: false, permite41bis: false },
+      { id: "cp84bis_1", titulo: "Título I — Delitos contra las personas", art: "Art. 84 bis, 1° párr.", nombre: "Homicidio culposo en siniestro vial (básico)", min: D.a(2), max: D.a(5), perpetua: false, permite41bis: false },
+      { id: "cp84bis_2", titulo: "Título I — Delitos contra las personas", art: "Art. 84 bis, 2° párr.", nombre: "Homicidio culposo en siniestro vial agravado (fuga, alcohol, exceso vel., etc.)", min: D.a(3), max: D.a(6), perpetua: false, permite41bis: false },
+      { id: "cp85_1", titulo: "Título I — Delitos contra las personas", art: "Art. 85 inc. 1°", nombre: "Aborto sin consentimiento", min: D.a(3), max: D.a(10), perpetua: false, permite41bis: false },
+      { id: "cp85_2", titulo: "Título I — Delitos contra las personas", art: "Art. 85 inc. 2°", nombre: "Aborto con consentimiento fuera de supuestos legales", min: D.m(3), max: D.a(1), perpetua: false, permite41bis: false },
+      { id: "cp87", titulo: "Título I — Delitos contra las personas", art: "Art. 87", nombre: "Aborto preterintencional", min: D.m(6), max: D.a(3), perpetua: false, permite41bis: true },
+      { id: "cp89", titulo: "Título I — Delitos contra las personas", art: "Art. 89", nombre: "Lesiones leves", min: D.m(1), max: D.a(1), perpetua: false, permite41bis: true },
+      { id: "cp90", titulo: "Título I — Delitos contra las personas", art: "Art. 90", nombre: "Lesiones graves", min: D.a(1), max: D.a(6), perpetua: false, permite41bis: true },
+      { id: "cp91", titulo: "Título I — Delitos contra las personas", art: "Art. 91", nombre: "Lesiones gravísimas", min: D.a(3), max: D.a(10), perpetua: false, permite41bis: true },
+      { id: "cp92_89", titulo: "Título I — Delitos contra las personas", art: "Art. 92 (ref. Art. 89)", nombre: "Lesiones leves agravadas (vínculo, violencia de género, etc.)", min: D.m(6), max: D.a(2), perpetua: false, permite41bis: true },
+      { id: "cp92_90", titulo: "Título I — Delitos contra las personas", art: "Art. 92 (ref. Art. 90)", nombre: "Lesiones graves agravadas (vínculo, violencia de género, etc.)", min: D.a(3), max: D.a(10), perpetua: false, permite41bis: true },
+      { id: "cp92_91", titulo: "Título I — Delitos contra las personas", art: "Art. 92 (ref. Art. 91)", nombre: "Lesiones gravísimas agravadas (vínculo, violencia de género, etc.)", min: D.a(3), max: D.a(15), perpetua: false, permite41bis: true },
+      { id: "cp94", titulo: "Título I — Delitos contra las personas", art: "Art. 94", nombre: "Lesiones culposas (básicas)", min: D.m(1), max: D.a(3), perpetua: false, permite41bis: false },
+      { id: "cp94bis_1", titulo: "Título I — Delitos contra las personas", art: "Art. 94 bis, 1° párr.", nombre: "Lesiones culposas graves/gravísimas en siniestro vial", min: D.a(1), max: D.a(3), perpetua: false, permite41bis: false },
+      { id: "cp94bis_2", titulo: "Título I — Delitos contra las personas", art: "Art. 94 bis, 2° párr.", nombre: "Lesiones culposas en siniestro vial agravadas", min: D.a(2), max: D.a(4), perpetua: false, permite41bis: false },
+      { id: "cp95", titulo: "Título I — Delitos contra las personas", art: "Art. 95", nombre: "Homicidio o lesiones en riña (muerte o lesiones graves/gravísimas)", min: D.a(2), max: D.a(6), perpetua: false, permite41bis: true },
+      { id: "cp96", titulo: "Título I — Delitos contra las personas", art: "Art. 96", nombre: "Lesiones leves en riña", min: D.d(4), max: D.d(120), perpetua: false, permite41bis: true },
+      { id: "cp104_1", titulo: "Título I — Delitos contra las personas", art: "Art. 104, 1° párr.", nombre: "Abuso de armas (disparo de arma de fuego sin herir)", min: D.a(1), max: D.a(3), perpetua: false, permite41bis: false },
+      { id: "cp104_3", titulo: "Título I — Delitos contra las personas", art: "Art. 104, 3° párr.", nombre: "Agresión con toda arma", min: D.d(15), max: D.m(6), perpetua: false, permite41bis: false },
+      { id: "cp106_1", titulo: "Título I — Delitos contra las personas", art: "Art. 106, 1° párr.", nombre: "Abandono de personas (simple)", min: D.a(2), max: D.a(6), perpetua: false, permite41bis: false },
+      { id: "cp106_2", titulo: "Título I — Delitos contra las personas", art: "Art. 106, 2° párr.", nombre: "Abandono de personas con grave daño en el cuerpo o salud", min: D.a(3), max: D.a(10), perpetua: false, permite41bis: false },
+      { id: "cp106_3", titulo: "Título I — Delitos contra las personas", art: "Art. 106, 3° párr.", nombre: "Abandono de personas seguido de muerte", min: D.a(5), max: D.a(15), perpetua: false, permite41bis: false },
+
+      // TÍTULO III - DELITOS CONTRA LA INTEGRIDAD SEXUAL
+      { id: "cp119_1", titulo: "Título III — Delitos contra la integridad sexual", art: "Art. 119, 1° párr.", nombre: "Abuso sexual simple", min: D.m(6), max: D.a(4), perpetua: false, permite41bis: true },
+      { id: "cp119_2", titulo: "Título III — Delitos contra la integridad sexual", art: "Art. 119, 2° párr.", nombre: "Abuso sexual gravemente ultrajante", min: D.a(4), max: D.a(10), perpetua: false, permite41bis: true },
+      { id: "cp119_3", titulo: "Título III — Delitos contra la integridad sexual", art: "Art. 119, 3° párr.", nombre: "Abuso sexual con acceso carnal", min: D.a(6), max: D.a(15), perpetua: false, permite41bis: true },
+      { id: "cp119_4", titulo: "Título III — Delitos contra la integridad sexual", art: "Art. 119, 4° párr.", nombre: "Abuso sexual agravado (2° y 3° párr.: vínculo, armas, dos o más personas, etc.)", min: D.a(8), max: D.a(20), perpetua: false, permite41bis: false },
+      { id: "cp119_5", titulo: "Título III — Delitos contra la integridad sexual", art: "Art. 119, 5° párr.", nombre: "Abuso sexual simple agravado", min: D.a(3), max: D.a(10), perpetua: false, permite41bis: false },
+      { id: "cp120", titulo: "Título III — Delitos contra la integridad sexual", art: "Art. 120", nombre: "Estupro (abuso sexual con aprovechamiento de inmadurez)", min: D.a(3), max: D.a(6), perpetua: false, permite41bis: false },
+      { id: "cp124", titulo: "Título III — Delitos contra la integridad sexual", art: "Art. 124", nombre: "Abuso sexual seguido de muerte", min: 0, max: 0, perpetua: true, permite41bis: false },
+      { id: "cp125_1", titulo: "Título III — Delitos contra la integridad sexual", art: "Art. 125, 1° párr.", nombre: "Promoción o facilitación de la corrupción de menores", min: D.a(3), max: D.a(10), perpetua: false, permite41bis: false },
+      { id: "cp125_2", titulo: "Título III — Delitos contra la integridad sexual", art: "Art. 125, 2° párr.", nombre: "Corrupción de menores de 13 años", min: D.a(6), max: D.a(15), perpetua: false, permite41bis: false },
+      { id: "cp125_3", titulo: "Título III — Delitos contra la integridad sexual", art: "Art. 125, 3° párr.", nombre: "Corrupción de menores agravada (violencia, engaño, vínculo)", min: D.a(10), max: D.a(15), perpetua: false, permite41bis: true },
+      { id: "cp125bis", titulo: "Título III — Delitos contra la integridad sexual", art: "Art. 125 bis", nombre: "Promoción o facilitación de la prostitución", min: D.a(4), max: D.a(6), perpetua: false, permite41bis: false },
+      { id: "cp126", titulo: "Título III — Delitos contra la integridad sexual", art: "Art. 126", nombre: "Promoción o facilitación de la prostitución agravada", min: D.a(5), max: D.a(10), perpetua: false, permite41bis: true },
+      { id: "cp127", titulo: "Título III — Delitos contra la integridad sexual", art: "Art. 127", nombre: "Explotación económica de la prostitución ajena", min: D.a(4), max: D.a(6), perpetua: false, permite41bis: false },
+      { id: "cp128_1", titulo: "Título III — Delitos contra la integridad sexual", art: "Art. 128, 1° párr.", nombre: "Producción, distribución o comercialización de MASI (pornografía infantil)", min: D.a(3), max: D.a(6), perpetua: false, permite41bis: false },
+      { id: "cp128_2", titulo: "Título III — Delitos contra la integridad sexual", art: "Art. 128, 2° párr.", nombre: "Tenencia simple de MASI (pornografía infantil)", min: D.m(4), max: D.a(1), perpetua: false, permite41bis: false },
+      { id: "cp128_3", titulo: "Título III — Delitos contra la integridad sexual", art: "Art. 128, 3° párr.", nombre: "Tenencia de MASI con fines de distribución o comercialización", min: D.m(6), max: D.a(2), perpetua: false, permite41bis: false },
+      { id: "cp129_2", titulo: "Título III — Delitos contra la integridad sexual", art: "Art. 129, 2° párr.", nombre: "Exhibiciones obscenas frente a menores de 18 años", min: D.m(6), max: D.a(4), perpetua: false, permite41bis: false },
+      { id: "cp130", titulo: "Título III — Delitos contra la integridad sexual", art: "Art. 130", nombre: "Rapto con fines sexuales", min: D.a(1), max: D.a(4), perpetua: false, permite41bis: true },
+      { id: "cp131", titulo: "Título III — Delitos contra la integridad sexual", art: "Art. 131", nombre: "Grooming (ciberacoso sexual a menores)", min: D.m(6), max: D.a(4), perpetua: false, permite41bis: false },
+
+      // TÍTULO IV - DELITOS CONTRA EL ESTADO CIVIL
+      { id: "cp134", titulo: "Título IV — Delitos contra el estado civil", art: "Art. 134", nombre: "Matrimonio ilegal bilateral", min: D.a(1), max: D.a(4), perpetua: false, permite41bis: false },
+      { id: "cp138", titulo: "Título IV — Delitos contra el estado civil", art: "Art. 138", nombre: "Supresión o suposición del estado civil", min: D.a(1), max: D.a(4), perpetua: false, permite41bis: false },
+      { id: "cp139", titulo: "Título IV — Delitos contra el estado civil", art: "Art. 139", nombre: "Supresión de identidad de un menor de 10 años", min: D.a(2), max: D.a(6), perpetua: false, permite41bis: false },
+
+      // TÍTULO V - DELITOS CONTRA LA LIBERTAD
+      { id: "cp140", titulo: "Título V — Delitos contra la libertad", art: "Art. 140", nombre: "Reducción a servidumbre o condición análoga", min: D.a(4), max: D.a(15), perpetua: false, permite41bis: true },
+      { id: "cp141", titulo: "Título V — Delitos contra la libertad", art: "Art. 141", nombre: "Privación ilegítima de la libertad simple", min: D.m(6), max: D.a(3), perpetua: false, permite41bis: true },
+      { id: "cp142", titulo: "Título V — Delitos contra la libertad", art: "Art. 142", nombre: "Privación ilegítima de la libertad agravada", min: D.a(2), max: D.a(6), perpetua: false, permite41bis: true },
+      { id: "cp142bis_1", titulo: "Título V — Delitos contra la libertad", art: "Art. 142 bis, 1° párr.", nombre: "Secuestro coactivo (básico)", min: D.a(5), max: D.a(15), perpetua: false, permite41bis: true },
+      { id: "cp142bis_2", titulo: "Título V — Delitos contra la libertad", art: "Art. 142 bis, 2° párr.", nombre: "Secuestro coactivo agravado", min: D.a(10), max: D.a(25), perpetua: false, permite41bis: true },
+      { id: "cp142ter", titulo: "Título V — Delitos contra la libertad", art: "Art. 142 ter", nombre: "Desaparición forzada de personas", min: D.a(10), max: D.a(25), perpetua: false, permite41bis: true },
+      { id: "cp143", titulo: "Título V — Delitos contra la libertad", art: "Art. 143", nombre: "Privación abusiva de la libertad por funcionario público", min: D.a(1), max: D.a(3), perpetua: false, permite41bis: false },
+      { id: "cp144bis", titulo: "Título V — Delitos contra la libertad", art: "Art. 144 bis", nombre: "Vejaciones, apremios ilegales o severidades", min: D.a(1), max: D.a(5), perpetua: false, permite41bis: true },
+      { id: "cp144ter", titulo: "Título V — Delitos contra la libertad", art: "Art. 144 ter", nombre: "Tortura", min: D.a(8), max: D.a(25), perpetua: false, permite41bis: true },
+      { id: "cp145bis", titulo: "Título V — Delitos contra la libertad", art: "Art. 145 bis", nombre: "Trata de personas (básica)", min: D.a(4), max: D.a(8), perpetua: false, permite41bis: true },
+      { id: "cp145ter", titulo: "Título V — Delitos contra la libertad", art: "Art. 145 ter", nombre: "Trata de personas agravada", min: D.a(5), max: D.a(10), perpetua: false, permite41bis: true },
+      { id: "cp146", titulo: "Título V — Delitos contra la libertad", art: "Art. 146", nombre: "Sustracción, retención u ocultación de menor de 10 años", min: D.a(5), max: D.a(15), perpetua: false, permite41bis: true },
+      { id: "cp149bis_1", titulo: "Título V — Delitos contra la libertad", art: "Art. 149 bis, 1° párr.", nombre: "Amenazas simples", min: D.m(6), max: D.a(2), perpetua: false, permite41bis: true },
+      { id: "cp149bis_1ag", titulo: "Título V — Delitos contra la libertad", art: "Art. 149 bis, 1° párr. in fine", nombre: "Amenazas agravadas (con armas o anónimas)", min: D.a(1), max: D.a(3), perpetua: false, permite41bis: false },
+      { id: "cp149bis_2", titulo: "Título V — Delitos contra la libertad", art: "Art. 149 bis, 2° párr.", nombre: "Coacción simple", min: D.a(2), max: D.a(4), perpetua: false, permite41bis: true },
+      { id: "cp149ter_1", titulo: "Título V — Delitos contra la libertad", art: "Art. 149 ter inc. 1°", nombre: "Coacción agravada (con armas o anónimas)", min: D.a(3), max: D.a(6), perpetua: false, permite41bis: false },
+      { id: "cp149ter_2", titulo: "Título V — Delitos contra la libertad", art: "Art. 149 ter inc. 2°", nombre: "Coacción agravada (medida de poder público / abandono de residencia)", min: D.a(5), max: D.a(10), perpetua: false, permite41bis: true },
+      { id: "cp150", titulo: "Título V — Delitos contra la libertad", art: "Art. 150", nombre: "Violación de domicilio", min: D.m(6), max: D.a(2), perpetua: false, permite41bis: true },
+      { id: "cp151", titulo: "Título V — Delitos contra la libertad", art: "Art. 151", nombre: "Allanamiento ilegal por funcionario público", min: D.m(6), max: D.a(2), perpetua: false, permite41bis: false },
+      { id: "cp153", titulo: "Título V — Delitos contra la libertad", art: "Art. 153", nombre: "Violación de correspondencia o comunicación electrónica", min: D.d(15), max: D.m(6), perpetua: false, permite41bis: false },
+      { id: "cp153bis", titulo: "Título V — Delitos contra la libertad", art: "Art. 153 bis", nombre: "Acceso ilegítimo a sistema o dato informático", min: D.d(15), max: D.m(6), perpetua: false, permite41bis: false },
+      { id: "cp157bis", titulo: "Título V — Delitos contra la libertad", art: "Art. 157 bis", nombre: "Acceso ilegítimo o revelación de banco de datos personales", min: D.m(1), max: D.a(2), perpetua: false, permite41bis: false },
+      { id: "cp158", titulo: "Título V — Delitos contra la libertad", art: "Art. 158", nombre: "Compulsión a la huelga, boicot o lock-out", min: D.m(1), max: D.a(1), perpetua: false, permite41bis: true },
+
+      // TÍTULO VI - DELITOS CONTRA LA PROPIEDAD
+      { id: "cp162", titulo: "Título VI — Delitos contra la propiedad", art: "Art. 162", nombre: "Hurto simple", min: D.m(1), max: D.a(2), perpetua: false, permite41bis: false },
+      { id: "cp163", titulo: "Título VI — Delitos contra la propiedad", art: "Art. 163", nombre: "Hurto agravado (calamidad, llave falsa, escalamiento, vehículo dejado en vía pública, etc.)", min: D.a(1), max: D.a(6), perpetua: false, permite41bis: false },
+      { id: "cp164", titulo: "Título VI — Delitos contra la propiedad", art: "Art. 164", nombre: "Robo simple", min: D.m(1), max: D.a(6), perpetua: false, permite41bis: true },
+      { id: "cp165", titulo: "Título VI — Delitos contra la propiedad", art: "Art. 165", nombre: "Homicidio en ocasión de robo", min: D.a(10), max: D.a(25), perpetua: false, permite41bis: true },
+      { id: "cp166_1", titulo: "Título VI — Delitos contra la propiedad", art: "Art. 166 inc. 1°", nombre: "Robo con lesiones graves o gravísimas", min: D.a(5), max: D.a(15), perpetua: false, permite41bis: true },
+      { id: "cp166_2a", titulo: "Título VI — Delitos contra la propiedad", art: "Art. 166 inc. 2°, 1° párr.", nombre: "Robo con armas (arma impropia o blanca)", min: D.a(5), max: D.a(15), perpetua: false, permite41bis: false },
+      { id: "cp166_2b", titulo: "Título VI — Delitos contra la propiedad", art: "Art. 166 inc. 2°, 2° párr.", nombre: "Robo con arma de fuego apta para el disparo", min: D.a(6) + D.m(8), max: D.a(20), perpetua: false, permite41bis: false },
+      { id: "cp166_2c", titulo: "Título VI — Delitos contra la propiedad", art: "Art. 166 inc. 2°, 3° párr.", nombre: "Robo con arma de fuego sin aptitud acreditada o arma de utilería", min: D.a(3), max: D.a(10), perpetua: false, permite41bis: false },
+      { id: "cp167", titulo: "Título VI — Delitos contra la propiedad", art: "Art. 167", nombre: "Robo agravado (despoblado, banda, perforación/fractura, circunstancias del 163)", min: D.a(3), max: D.a(10), perpetua: false, permite41bis: true },
+      { id: "cp167ter", titulo: "Título VI — Delitos contra la propiedad", art: "Art. 167 ter", nombre: "Abigeato simple", min: D.a(2), max: D.a(6), perpetua: false, permite41bis: true },
+      { id: "cp167quater", titulo: "Título VI — Delitos contra la propiedad", art: "Art. 167 quater", nombre: "Abigeato agravado", min: D.a(4), max: D.a(10), perpetua: false, permite41bis: true },
+      { id: "cp168", titulo: "Título VI — Delitos contra la propiedad", art: "Art. 168", nombre: "Extorsión", min: D.a(5), max: D.a(10), perpetua: false, permite41bis: true },
+      { id: "cp169", titulo: "Título VI — Delitos contra la propiedad", art: "Art. 169", nombre: "Chantaje", min: D.a(3), max: D.a(8), perpetua: false, permite41bis: false },
+      { id: "cp170_1", titulo: "Título VI — Delitos contra la propiedad", art: "Art. 170, 1° párr.", nombre: "Secuestro extorsivo (básico)", min: D.a(5), max: D.a(15), perpetua: false, permite41bis: true },
+      { id: "cp170_2", titulo: "Título VI — Delitos contra la propiedad", art: "Art. 170, 2° párr.", nombre: "Secuestro extorsivo agravado", min: D.a(10), max: D.a(25), perpetua: false, permite41bis: true },
+      { id: "cp172", titulo: "Título VI — Delitos contra la propiedad", art: "Art. 172", nombre: "Estafa", min: D.m(1), max: D.a(6), perpetua: false, permite41bis: false },
+      { id: "cp173", titulo: "Título VI — Delitos contra la propiedad", art: "Art. 173", nombre: "Defraudaciones especiales (retención indebida, adm. fraudulenta, estafa informática, etc.)", min: D.m(1), max: D.a(6), perpetua: false, permite41bis: false },
+      { id: "cp174", titulo: "Título VI — Delitos contra la propiedad", art: "Art. 174", nombre: "Estafa o defraudación agravada (en perjuicio de la Adm. Pública, etc.)", min: D.a(2), max: D.a(6), perpetua: false, permite41bis: false },
+      { id: "cp175bis", titulo: "Título VI — Delitos contra la propiedad", art: "Art. 175 bis", nombre: "Usura", min: D.a(1), max: D.a(3), perpetua: false, permite41bis: false },
+      { id: "cp176", titulo: "Título VI — Delitos contra la propiedad", art: "Art. 176", nombre: "Quiebra fraudulenta", min: D.a(2), max: D.a(6), perpetua: false, permite41bis: false },
+      { id: "cp179", titulo: "Título VI — Delitos contra la propiedad", art: "Art. 179", nombre: "Insolvencia fraudulenta", min: D.m(6), max: D.a(3), perpetua: false, permite41bis: false },
+      { id: "cp181", titulo: "Título VI — Delitos contra la propiedad", art: "Art. 181", nombre: "Usurpación de inmueble", min: D.m(6), max: D.a(3), perpetua: false, permite41bis: true },
+      { id: "cp183", titulo: "Título VI — Delitos contra la propiedad", art: "Art. 183", nombre: "Daño simple (incluye daño informático)", min: D.d(15), max: D.a(1), perpetua: false, permite41bis: true },
+      { id: "cp184", titulo: "Título VI — Delitos contra la propiedad", art: "Art. 184", nombre: "Daño agravado (bienes públicos, en despoblado y en banda, etc.)", min: D.m(3), max: D.a(4), perpetua: false, permite41bis: true },
+
+      // TÍTULO VII - DELITOS CONTRA LA SEGURIDAD PÚBLICA
+      { id: "cp186_1", titulo: "Título VII — Delitos contra la seguridad pública", art: "Art. 186 inc. 1°", nombre: "Incendio, explosión o inundación con peligro común para bienes", min: D.a(3), max: D.a(10), perpetua: false, permite41bis: false },
+      { id: "cp186_4", titulo: "Título VII — Delitos contra la seguridad pública", art: "Art. 186 inc. 4°", nombre: "Incendio o estrago con peligro de muerte para alguna persona", min: D.a(3), max: D.a(15), perpetua: false, permite41bis: false },
+      { id: "cp186_5", titulo: "Título VII — Delitos contra la seguridad pública", art: "Art. 186 inc. 5°", nombre: "Incendio o estrago seguido de muerte", min: D.a(8), max: D.a(20), perpetua: false, permite41bis: false },
+      { id: "cp189", titulo: "Título VII — Delitos contra la seguridad pública", art: "Art. 189", nombre: "Incendio o estrago culposo", min: D.m(1), max: D.a(1), perpetua: false, permite41bis: false },
+      { id: "cp189bis_1", titulo: "Título VII — Delitos contra la seguridad pública", art: "Art. 189 bis inc. 1°", nombre: "Tenencia/fabricación de explosivos o materiales nucleares", min: D.a(5), max: D.a(15), perpetua: false, permite41bis: false },
+      { id: "cp189bis_2a", titulo: "Título VII — Delitos contra la seguridad pública", art: "Art. 189 bis inc. 2°, 1° párr.", nombre: "Tenencia ilegítima de arma de fuego de uso civil", min: D.m(6), max: D.a(2), perpetua: false, permite41bis: false },
+      { id: "cp189bis_2b", titulo: "Título VII — Delitos contra la seguridad pública", art: "Art. 189 bis inc. 2°, 2° párr.", nombre: "Tenencia ilegítima de arma de fuego de guerra", min: D.a(2), max: D.a(6), perpetua: false, permite41bis: false },
+      { id: "cp189bis_2c", titulo: "Título VII — Delitos contra la seguridad pública", art: "Art. 189 bis inc. 2°, 3° párr.", nombre: "Portación ilegítima de arma de fuego de uso civil", min: D.a(1), max: D.a(4), perpetua: false, permite41bis: false },
+      { id: "cp189bis_2d", titulo: "Título VII — Delitos contra la seguridad pública", art: "Art. 189 bis inc. 2°, 4° párr.", nombre: "Portación ilegítima de arma de fuego de guerra", min: D.a(3) + D.m(6), max: D.a(8) + D.m(6), perpetua: false, permite41bis: false },
+      { id: "cp189bis_2e", titulo: "Título VII — Delitos contra la seguridad pública", art: "Art. 189 bis inc. 2°, 8° párr.", nombre: "Portación de arma de fuego con antecedentes penales dolosos", min: D.a(4), max: D.a(10), perpetua: false, permite41bis: false },
+      { id: "cp189bis_3", titulo: "Título VII — Delitos contra la seguridad pública", art: "Art. 189 bis inc. 3°", nombre: "Acopio de armas de fuego, piezas o municiones", min: D.a(4), max: D.a(10), perpetua: false, permite41bis: false },
+      { id: "cp189bis_4", titulo: "Título VII — Delitos contra la seguridad pública", art: "Art. 189 bis inc. 4°", nombre: "Entrega ilegítima de arma de fuego", min: D.a(1), max: D.a(6), perpetua: false, permite41bis: false },
+      { id: "cp193bis", titulo: "Título VII — Delitos contra la seguridad pública", art: "Art. 193 bis", nombre: "Picadas ilegales (pruebas de velocidad o destreza sin autorización)", min: D.m(6), max: D.a(3), perpetua: false, permite41bis: false },
+      { id: "cp194", titulo: "Título VII — Delitos contra la seguridad pública", art: "Art. 194", nombre: "Entorpecimiento de transportes y servicios públicos", min: D.m(3), max: D.a(2), perpetua: false, permite41bis: false },
+      { id: "cp198", titulo: "Título VII — Delitos contra la seguridad pública", art: "Art. 198", nombre: "Piratería", min: D.a(3), max: D.a(15), perpetua: false, permite41bis: true },
+      { id: "cp200", titulo: "Título VII — Delitos contra la seguridad pública", art: "Art. 200", nombre: "Envenenamiento o adulteración de aguas, alimentos o medicinas", min: D.a(3), max: D.a(10), perpetua: false, permite41bis: false },
+      { id: "cp202", titulo: "Título VII — Delitos contra la seguridad pública", art: "Art. 202", nombre: "Propagación de enfermedad peligrosa y contagiosa", min: D.a(3), max: D.a(15), perpetua: false, permite41bis: false },
+      { id: "cp205", titulo: "Título VII — Delitos contra la seguridad pública", art: "Art. 205", nombre: "Violación de medidas contra epidemias", min: D.m(6), max: D.a(2), perpetua: false, permite41bis: false },
+      { id: "cp208", titulo: "Título VII — Delitos contra la seguridad pública", art: "Art. 208", nombre: "Ejercicio ilegal de la medicina", min: D.d(15), max: D.a(1), perpetua: false, permite41bis: false },
+
+      // TÍTULO VIII - DELITOS CONTRA EL ORDEN PÚBLICO
+      { id: "cp209", titulo: "Título VIII — Delitos contra el orden público", art: "Art. 209", nombre: "Instigación pública a cometer delitos", min: D.a(2), max: D.a(6), perpetua: false, permite41bis: false },
+      { id: "cp210_1", titulo: "Título VIII — Delitos contra el orden público", art: "Art. 210, 1° párr.", nombre: "Asociación ilícita (miembro)", min: D.a(3), max: D.a(10), perpetua: false, permite41bis: false },
+      { id: "cp210_2", titulo: "Título VIII — Delitos contra el orden público", art: "Art. 210, 2° párr.", nombre: "Asociación ilícita (jefe u organizador)", min: D.a(5), max: D.a(10), perpetua: false, permite41bis: false },
+      { id: "cp211", titulo: "Título VIII — Delitos contra el orden público", art: "Art. 211", nombre: "Intimidación pública", min: D.a(2), max: D.a(6), perpetua: false, permite41bis: true },
+      { id: "cp212", titulo: "Título VIII — Delitos contra el orden público", art: "Art. 212", nombre: "Incitación a la violencia colectiva", min: D.a(3), max: D.a(6), perpetua: false, permite41bis: false },
+      { id: "cp213", titulo: "Título VIII — Delitos contra el orden público", art: "Art. 213", nombre: "Apología del crimen", min: D.m(1), max: D.a(1), perpetua: false, permite41bis: false },
+
+      // TÍTULO IX y X - SEGURIDAD DE LA NACIÓN Y PODERES PÚBLICOS
+      { id: "cp214", titulo: "Títulos IX y X — Seguridad de la Nación y Orden Constitucional", art: "Art. 214", nombre: "Traición a la Patria", min: D.a(10), max: D.a(25), perpetua: false, permite41bis: false },
+      { id: "cp226", titulo: "Títulos IX y X — Seguridad de la Nación y Orden Constitucional", art: "Art. 226", nombre: "Atentado al orden constitucional y a la vida democrática", min: D.a(5), max: D.a(15), perpetua: false, permite41bis: false },
+      { id: "cp229", titulo: "Títulos IX y X — Seguridad de la Nación y Orden Constitucional", art: "Art. 229", nombre: "Sedición", min: D.a(1), max: D.a(6), perpetua: false, permite41bis: false },
+      { id: "cp230", titulo: "Títulos IX y X — Seguridad de la Nación y Orden Constitucional", art: "Art. 230", nombre: "Motín", min: D.a(1), max: D.a(4), perpetua: false, permite41bis: false },
+
+      // TÍTULO XI - DELITOS CONTRA LA ADMINISTRACIÓN PÚBLICA
+      { id: "cp237", titulo: "Título XI — Delitos contra la Administración Pública", art: "Art. 237", nombre: "Atentado contra la autoridad (simple)", min: D.m(1), max: D.a(1), perpetua: false, permite41bis: true },
+      { id: "cp238", titulo: "Título XI — Delitos contra la Administración Pública", art: "Art. 238", nombre: "Atentado contra la autoridad agravado (a mano armada, reunión >3, etc.)", min: D.m(6), max: D.a(2), perpetua: false, permite41bis: false },
+      { id: "cp239", titulo: "Título XI — Delitos contra la Administración Pública", art: "Art. 239", nombre: "Resistencia o desobediencia a la autoridad", min: D.d(15), max: D.a(1), perpetua: false, permite41bis: true },
+      { id: "cp245", titulo: "Título XI — Delitos contra la Administración Pública", art: "Art. 245", nombre: "Falsa denuncia", min: D.m(2), max: D.a(1), perpetua: false, permite41bis: false },
+      { id: "cp246", titulo: "Título XI — Delitos contra la Administración Pública", art: "Art. 246", nombre: "Usurpación de autoridad, títulos u honores", min: D.m(1), max: D.a(1), perpetua: false, permite41bis: false },
+      { id: "cp248", titulo: "Título XI — Delitos contra la Administración Pública", art: "Art. 248", nombre: "Abuso de autoridad e incumplimiento de deberes de funcionario público", min: D.m(1), max: D.a(2), perpetua: false, permite41bis: false },
+      { id: "cp255", titulo: "Título XI — Delitos contra la Administración Pública", art: "Art. 255", nombre: "Sustracción, ocultación o destrucción de objetos de prueba o registros", min: D.m(1), max: D.a(4), perpetua: false, permite41bis: false },
+      { id: "cp256", titulo: "Título XI — Delitos contra la Administración Pública", art: "Art. 256", nombre: "Cohecho pasivo", min: D.a(1), max: D.a(6), perpetua: false, permite41bis: false },
+      { id: "cp258", titulo: "Título XI — Delitos contra la Administración Pública", art: "Art. 258", nombre: "Cohecho activo", min: D.a(1), max: D.a(6), perpetua: false, permite41bis: false },
+      { id: "cp261", titulo: "Título XI — Delitos contra la Administración Pública", art: "Art. 261", nombre: "Peculado (malversación de caudales públicos)", min: D.a(2), max: D.a(10), perpetua: false, permite41bis: false },
+      { id: "cp265", titulo: "Título XI — Delitos contra la Administración Pública", art: "Art. 265", nombre: "Negociaciones incompatibles con el ejercicio de funciones públicas", min: D.a(1), max: D.a(6), perpetua: false, permite41bis: false },
+      { id: "cp266", titulo: "Título XI — Delitos contra la Administración Pública", art: "Art. 266", nombre: "Exacciones ilegales", min: D.a(1), max: D.a(4), perpetua: false, permite41bis: false },
+      { id: "cp268", titulo: "Título XI — Delitos contra la Administración Pública", art: "Art. 268", nombre: "Concusión", min: D.a(2), max: D.a(6), perpetua: false, permite41bis: false },
+      { id: "cp268_2", titulo: "Título XI — Delitos contra la Administración Pública", art: "Art. 268 (2)", nombre: "Enriquecimiento ilícito de funcionario público", min: D.a(2), max: D.a(6), perpetua: false, permite41bis: false },
+      { id: "cp275_1", titulo: "Título XI — Delitos contra la Administración Pública", art: "Art. 275, 1° párr.", nombre: "Falso testimonio (simple)", min: D.m(1), max: D.a(4), perpetua: false, permite41bis: false },
+      { id: "cp275_2", titulo: "Título XI — Delitos contra la Administración Pública", art: "Art. 275, 2° párr.", nombre: "Falso testimonio en causa criminal en perjuicio del inculpado", min: D.a(1), max: D.a(10), perpetua: false, permite41bis: false },
+      { id: "cp277_1", titulo: "Título XI — Delitos contra la Administración Pública", art: "Art. 277 inc. 1°", nombre: "Encubrimiento simple (favorecimiento, receptación)", min: D.m(6), max: D.a(3), perpetua: false, permite41bis: false },
+      { id: "cp277_3", titulo: "Título XI — Delitos contra la Administración Pública", art: "Art. 277 inc. 3°", nombre: "Encubrimiento agravado (ánimo de lucro, delito grave, habitualidad, funcionario)", min: D.a(1), max: D.a(6), perpetua: false, permite41bis: false },
+      { id: "cp280", titulo: "Título XI — Delitos contra la Administración Pública", art: "Art. 280", nombre: "Evasión", min: D.m(1), max: D.a(1), perpetua: false, permite41bis: true },
+      { id: "cp281", titulo: "Título XI — Delitos contra la Administración Pública", art: "Art. 281", nombre: "Favorecimiento de evasión (doloso)", min: D.m(1), max: D.a(4), perpetua: false, permite41bis: true },
+
+      // TÍTULO XII - DELITOS CONTRA LA FE PÚBLICA
+      { id: "cp282", titulo: "Título XII — Delitos contra la fe pública", art: "Art. 282", nombre: "Falsificación de moneda", min: D.a(3), max: D.a(15), perpetua: false, permite41bis: false },
+      { id: "cp289_3", titulo: "Título XII — Delitos contra la fe pública", art: "Art. 289 inc. 3°", nombre: "Falsificación, alteración o supresión de numeración registrable (chasis/motor/patente)", min: D.m(6), max: D.a(3), perpetua: false, permite41bis: false },
+      { id: "cp292_1p", titulo: "Título XII — Delitos contra la fe pública", art: "Art. 292, 1° párr. (inst. público)", nombre: "Falsificación material de instrumento público", min: D.a(1), max: D.a(6), perpetua: false, permite41bis: false },
+      { id: "cp292_1pr", titulo: "Título XII — Delitos contra la fe pública", art: "Art. 292, 1° párr. (inst. privado)", nombre: "Falsificación material de instrumento privado", min: D.m(6), max: D.a(2), perpetua: false, permite41bis: false },
+      { id: "cp292_2", titulo: "Título XII — Delitos contra la fe pública", art: "Art. 292, 2° párr.", nombre: "Falsificación de DNI, pasaporte o documentación automotor", min: D.a(3), max: D.a(8), perpetua: false, permite41bis: false },
+      { id: "cp293", titulo: "Título XII — Delitos contra la fe pública", art: "Art. 293", nombre: "Falsedad ideológica de instrumento público", min: D.a(1), max: D.a(6), perpetua: false, permite41bis: false },
+      { id: "cp296", titulo: "Título XII — Delitos contra la fe pública", art: "Art. 296", nombre: "Uso de documento o certificado falso (escala del doc. público)", min: D.a(1), max: D.a(6), perpetua: false, permite41bis: false },
+      { id: "cp300", titulo: "Título XII — Delitos contra la fe pública", art: "Art. 300", nombre: "Fraude al comercio y a la industria / balance falso", min: D.m(6), max: D.a(2), perpetua: false, permite41bis: false },
+      { id: "cp302", titulo: "Título XII — Delitos contra la fe pública", art: "Art. 302", nombre: "Libramiento de cheques sin provisión de fondos", min: D.m(6), max: D.a(4), perpetua: false, permite41bis: false },
+
+      // TÍTULO XIII - DELITOS CONTRA EL ORDEN ECONÓMICO Y FINANCIERO
+      { id: "cp303_1", titulo: "Título XIII — Orden Económico y Financiero", art: "Art. 303 inc. 1°", nombre: "Lavado de activos", min: D.a(3), max: D.a(10), perpetua: false, permite41bis: false },
+      { id: "cp303_3", titulo: "Título XIII — Orden Económico y Financiero", art: "Art. 303 inc. 3°", nombre: "Recepción de bienes de origen ilícito con fin de lavado", min: D.m(6), max: D.a(3), perpetua: false, permite41bis: false },
+      { id: "cp306", titulo: "Título XIII — Orden Económico y Financiero", art: "Art. 306", nombre: "Financiación del terrorismo", min: D.a(5), max: D.a(15), perpetua: false, permite41bis: false },
+      { id: "cp310", titulo: "Título XIII — Orden Económico y Financiero", art: "Art. 310", nombre: "Intermediación financiera no autorizada", min: D.a(1), max: D.a(4), perpetua: false, permite41bis: false },
+
+      // LEY 23.737 - ESTUPEFACIENTES
+      { id: "l23737_5", titulo: "Ley 23.737 — Estupefacientes", art: "Art. 5 inc. c) Ley 23.737", nombre: "Comercialización o tenencia de estupefacientes con fines de comercialización", min: D.a(4), max: D.a(15), perpetua: false, permite41bis: true },
+      { id: "l23737_5a", titulo: "Ley 23.737 — Estupefacientes", art: "Art. 5 inc. a) Ley 23.737", nombre: "Siembra o cultivo de plantas para producir estupefacientes", min: D.a(4), max: D.a(15), perpetua: false, permite41bis: true },
+      { id: "l23737_5e", titulo: "Ley 23.737 — Estupefacientes", art: "Art. 5 inc. e) Ley 23.737", nombre: "Entrega, suministro o facilitación de estupefacientes (título oneroso)", min: D.a(4), max: D.a(15), perpetua: false, permite41bis: true },
+      { id: "l23737_5e_grat", titulo: "Ley 23.737 — Estupefacientes", art: "Art. 5 inc. e) ult. párr. Ley 23.737", nombre: "Entrega o suministro ocasional y gratuito para consumo personal", min: D.m(6), max: D.a(3), perpetua: false, permite41bis: false },
+      { id: "l23737_7", titulo: "Ley 23.737 — Estupefacientes", art: "Art. 7 Ley 23.737", nombre: "Organización o financiación de narcotráfico", min: D.a(8), max: D.a(20), perpetua: false, permite41bis: true },
+      { id: "l23737_11", titulo: "Ley 23.737 — Estupefacientes", art: "Art. 11 Ley 23.737", nombre: "Tráfico/comercialización agravada (3 o más personas, menores, escuelas, etc.)", min: D.a(6), max: D.a(20), perpetua: false, permite41bis: true },
+      { id: "l23737_14_1", titulo: "Ley 23.737 — Estupefacientes", art: "Art. 14, 1° párr. Ley 23.737", nombre: "Tenencia simple de estupefacientes", min: D.a(1), max: D.a(6), perpetua: false, permite41bis: false },
+      { id: "l23737_14_2", titulo: "Ley 23.737 — Estupefacientes", art: "Art. 14, 2° párr. Ley 23.737", nombre: "Tenencia de estupefacientes para consumo personal", min: D.m(1), max: D.a(2), perpetua: false, permite41bis: false },
+
+      // PERSONALIZADO
+      { id: "custom", titulo: "Personalizado", art: "Carga manual", nombre: "Delito personalizado (leyes especiales u otra escala)", min: D.a(1), max: D.a(3), perpetua: false, permite41bis: true }
+    ];
+
+    let uidCounter = 1;
+    let hechos = [];
+
+    function normalizeText(str) {
+      return (str || "")
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "");
+    }
+
+    function formatDias(totalDias) {
+      const d = Math.round(totalDias);
+      if (d <= 0) return "0 días";
+      const anios = Math.floor(d / 360);
+      const restoAnios = d % 360;
+      const meses = Math.floor(restoAnios / 30);
+      const dias = restoAnios % 30;
+      const partes = [];
+      if (anios > 0) partes.push(anios === 1 ? "1 año" : `${anios} años`);
+      if (meses > 0) partes.push(meses === 1 ? "1 mes" : `${meses} meses`);
+      if (dias > 0) partes.push(dias === 1 ? "1 día" : `${dias} días`);
+      return partes.join(", ");
+    }
+
+    function formatEscala(escala) {
+      if (escala.perpetua) return "Prisión perpetua";
+      return `${formatDias(escala.min)} a ${formatDias(escala.max)}`;
+    }
+
+    function createDelito() {
+      return {
+        uid: uidCounter++,
+        catalogoId: "",
+        customNombre: "",
+        customMinA: 1, customMinM: 0, customMinD: 0,
+        customMaxA: 3, customMaxM: 0, customMaxD: 0,
+        customPerpetua: false,
+        tentativa: false,
+        partSec: false,
+        art41bis: false,
+        art41quater: false
+      };
+    }
+
+    function createHecho() {
+      return {
+        uid: uidCounter++,
+        delitos: [createDelito()]
+      };
+    }
+
+    function getCatalogoItem(id) {
+      return CATALOGO.find((c) => c.id === id) || null;
+    }
+
+    // Cálculo individual de un delito:
+    // 1) Base -> 2) Agravantes (41 bis / 41 quater) -> 3) Reducciones Villarino (Art. 42/44 y Art. 46)
+    function calcularDelito(del) {
+      const item = getCatalogoItem(del.catalogoId);
+      if (!item) return null;
+
+      let nombre = item.id === "custom"
+        ? (del.customNombre.trim() || "Delito personalizado")
+        : `${item.nombre} (${item.art})`;
+
+      let perpetua = item.id === "custom" ? del.customPerpetua : item.perpetua;
+      let min = item.id === "custom"
+        ? (Number(del.customMinA || 0) * 360 + Number(del.customMinM || 0) * 30 + Number(del.customMinD || 0))
+        : item.min;
+      let max = item.id === "custom"
+        ? (Number(del.customMaxA || 0) * 360 + Number(del.customMaxM || 0) * 30 + Number(del.customMaxD || 0))
+        : item.max;
+
+      const notas = [];
+
+      // Agravantes genéricos (sobre la escala base)
+      let terciosExtra = 0;
+      if (del.art41bis && item.permite41bis && !perpetua) {
+        terciosExtra += 1;
+        notas.push("Art. 41 bis (+1/3)");
+      }
+      if (del.art41quater && !perpetua) {
+        terciosExtra += 1;
+        notas.push("Art. 41 quater (+1/3)");
+      }
+      if (terciosExtra > 0 && !perpetua) {
+        const factor = 1 + terciosExtra / 3;
+        min = min * factor;
+        max = max * factor;
+      }
+
+      // Reducciones criterio Plenario Villarino (CSJN):
+      // Mínimo: se reduce a la mitad (x 1/2)
+      // Máximo: se reduce en un tercio (x 2/3)
+      // Perpetua: pasa a 10 a 15 años
+      const aplicarVillarino = () => {
+        if (perpetua) {
+          perpetua = false;
+          min = D.a(10);
+          max = D.a(15);
+        } else {
+          min = min / 2;
+          max = (max * 2) / 3;
+        }
+      };
+
+      if (del.tentativa) {
+        aplicarVillarino();
+        notas.push("Tentativa Art. 42/44");
+      }
+      if (del.partSec) {
+        aplicarVillarino();
+        notas.push("Part. secundario Art. 46");
+      }
+
+      return {
+        nombre,
+        min,
+        max,
+        perpetua,
+        notas
+      };
+    }
+
+    // Comparación para Concurso Ideal (Art. 54): gana perpetua; luego mayor máximo; empate -> mayor mínimo
+    function compararEscalas(a, b) {
+      if (a.perpetua && !b.perpetua) return 1;
+      if (!a.perpetua && b.perpetua) return -1;
+      if (a.perpetua && b.perpetua) return 0;
+      if (Math.round(a.max) !== Math.round(b.max)) return a.max > b.max ? 1 : -1;
+      if (Math.round(a.min) !== Math.round(b.min)) return a.min > b.min ? 1 : -1;
+      return 0;
+    }
+
+    function calcularTodo() {
+      const hechosRes = [];
+      for (let i = 0; i < hechos.length; i++) {
+        const h = hechos[i];
+        const delCalculados = h.delitos.map(calcularDelito).filter(Boolean);
+        if (delCalculados.length === 0) continue;
+
+        let ganador = delCalculados[0];
+        for (let j = 1; j < delCalculados.length; j++) {
+          if (compararEscalas(delCalculados[j], ganador) > 0) {
+            ganador = delCalculados[j];
+          }
+        }
+        hechosRes.push({
+          numero: i + 1,
+          delitos: delCalculados,
+          escala: ganador,
+          esIdeal: delCalculados.length > 1
+        });
+      }
+
+      if (hechosRes.length === 0) return null;
+
+      let finalPerpetua = false;
+      let finalMin = 0;
+      let finalMax = 0;
+      let topeAplicado = false;
+
+      if (hechosRes.length === 1) {
+        const e = hechosRes[0].escala;
+        finalPerpetua = e.perpetua;
+        finalMin = e.min;
+        finalMax = e.max;
+      } else {
+        for (const hr of hechosRes) {
+          if (hr.escala.perpetua) {
+            finalPerpetua = true;
+            break;
+          }
+          if (hr.escala.min > finalMin) finalMin = hr.escala.min;
+          finalMax += hr.escala.max;
+        }
+        if (!finalPerpetua && finalMax > TOPE_50) {
+          finalMax = TOPE_50;
+          topeAplicado = true;
+        }
+      }
+
+      return {
+        hechosRes,
+        esReal: hechosRes.length > 1,
+        final: { min: finalMin, max: finalMax, perpetua: finalPerpetua },
+        topeAplicado
+      };
+    }
+
+    function closeAllCombos() {
+      document.querySelectorAll(".combo-panel.open").forEach((el) => el.classList.remove("open"));
+      document.querySelectorAll(".combo-trigger.open").forEach((el) => el.classList.remove("open"));
+    }
+
+    document.addEventListener("click", (e) => {
+      if (!e.target.closest(".combo-wrap")) {
+        closeAllCombos();
+      }
+    });
+
+    function buildComboOptionsHTML(query, selectedId) {
+      const q = normalizeText(query.trim());
+      const filtered = CATALOGO.filter((c) => {
+        if (!q) return true;
+        const haystack = normalizeText(`${c.art} ${c.nombre} ${c.titulo}`);
+        return haystack.includes(q);
+      });
+
+      if (filtered.length === 0) {
+        return {
+          countText: "0 delitos encontrados",
+          html: `<div class="combo-empty">No se encontraron delitos para "${query}".</div>`
+        };
+      }
+
+      // Agrupar por título preservando orden
+      const groups = new Map();
+      for (const item of filtered) {
+        if (!groups.has(item.titulo)) groups.set(item.titulo, []);
+        groups.get(item.titulo).push(item);
+      }
+
+      let html = "";
+      for (const [titulo, items] of groups.entries()) {
+        html += `<div class="combo-group-title">${titulo}</div>`;
+        for (const it of items) {
+          const escalaTxt = it.id === "custom"
+            ? "Ingresar escala manualmente"
+            : formatEscala(it);
+          const selClass = it.id === selectedId ? "selected" : "";
+          html += `
+            <button type="button" class="combo-item ${selClass}" data-id="${it.id}">
+              <span class="combo-item-title">${it.nombre}</span>
+              <span class="combo-item-sub">${it.art} · ${escalaTxt}</span>
+            </button>
+          `;
+        }
+      }
+
+      return {
+        countText: `${filtered.length} ${filtered.length === 1 ? "delito disponible" : "delitos disponibles"}`,
+        html
+      };
+    }
+
+    function render() {
+      const container = document.getElementById("hechosContainer");
+      container.innerHTML = "";
+
+      hechos.forEach((hecho, hIdx) => {
+        const card = document.createElement("div");
+        card.className = "hecho-card";
+
+        const esIdeal = hecho.delitos.length > 1;
+        card.innerHTML = `
+          <div class="hecho-header">
+            <div class="hecho-title-group">
+              <span class="hecho-title">Hecho ${hIdx + 1}</span>
+              ${esIdeal ? `<span class="badge-ideal">Concurso Ideal · Art. 54</span>` : ""}
+            </div>
+            ${hechos.length > 1 ? `<button type="button" class="btn-remove-hecho" data-remove-hecho="${hIdx}">Quitar hecho</button>` : ""}
+          </div>
+          <div class="delitos-list" id="delitos-hecho-${hecho.uid}"></div>
+          <button type="button" class="btn-add-ideal" data-add-ideal="${hIdx}">
+            + Agregar delito en Concurso Ideal (Art. 54)
+          </button>
+        `;
+
+        const delList = card.querySelector(`#delitos-hecho-${hecho.uid}`);
+
+        hecho.delitos.forEach((del, dIdx) => {
+          const item = getCatalogoItem(del.catalogoId);
+          const calc = calcularDelito(del);
+          const delBox = document.createElement("div");
+          delBox.className = "delito-box";
+
+          const triggerContent = item
+            ? `<span class="combo-selected-name">${item.id === "custom" ? (del.customNombre.trim() || "Delito personalizado") : item.nombre}</span>
+               <span class="combo-selected-meta">${item.art} · Base: ${item.id === "custom" ? (del.customPerpetua ? "Prisión perpetua" : formatDias((del.customMinA*360)+(del.customMinM*30)+Number(del.customMinD)) + " a " + formatDias((del.customMaxA*360)+(del.customMaxM*30)+Number(del.customMaxD))) : formatEscala(item)}</span>`
+            : `<span class="combo-placeholder">Seleccionar delito o buscar por artículo...</span>`;
+
+          const permite41 = item ? (item.permite41bis && !(item.perpetua || (item.id === "custom" && del.customPerpetua))) : true;
+          const permite41q = item ? !(item.perpetua || (item.id === "custom" && del.customPerpetua)) : true;
+
+          delBox.innerHTML = `
+            <div class="delito-top-row">
+              <span class="delito-label">${hecho.delitos.length > 1 ? `Delito ${dIdx + 1}` : "Delito"}</span>
+              ${hecho.delitos.length > 1 ? `<button type="button" class="btn-remove-delito" data-h="${hIdx}" data-d="${dIdx}">Eliminar</button>` : ""}
+            </div>
+
+            <div class="combo-wrap" data-combo-h="${hIdx}" data-combo-d="${dIdx}">
+              <button type="button" class="combo-trigger">${triggerContent}</button>
+              <div class="combo-panel">
+                <div class="combo-search-box">
+                  <input type="text" class="combo-search-input" placeholder="Buscar por nombre o artículo (ej: 166, robo, 23.737)..." autocomplete="off" />
+                  <div class="combo-count"></div>
+                </div>
+                <div class="combo-list"></div>
+              </div>
+            </div>
+
+            ${del.catalogoId === "custom" ? `
+              <div class="custom-fields">
+                <input type="text" class="custom-input" data-cf="customNombre" placeholder="Nombre del delito y artículo (opcional)" value="${del.customNombre.replace(/"/g, '&quot;')}" />
+                <label class="custom-perpetua-row">
+                  <input type="checkbox" data-cf="customPerpetua" ${del.customPerpetua ? "checked" : ""} />
+                  Pena de prisión perpetua
+                </label>
+                ${!del.customPerpetua ? `
+                  <div class="custom-grid">
+                    <div class="custom-col">
+                      <label>Mínimo (A / M / D)</label>
+                      <div class="custom-ymd">
+                        <input type="number" min="0" max="50" data-cf="customMinA" value="${del.customMinA}" title="Años" />
+                        <input type="number" min="0" max="11" data-cf="customMinM" value="${del.customMinM}" title="Meses" />
+                        <input type="number" min="0" max="29" data-cf="customMinD" value="${del.customMinD}" title="Días" />
+                      </div>
+                    </div>
+                    <div class="custom-col">
+                      <label>Máximo (A / M / D)</label>
+                      <div class="custom-ymd">
+                        <input type="number" min="0" max="50" data-cf="customMaxA" value="${del.customMaxA}" title="Años" />
+                        <input type="number" min="0" max="11" data-cf="customMaxM" value="${del.customMaxM}" title="Meses" />
+                        <input type="number" min="0" max="29" data-cf="customMaxD" value="${del.customMaxD}" title="Días" />
+                      </div>
+                    </div>
+                  </div>
+                ` : ""}
+              </div>
+            ` : ""}
+
+            <div class="mods-grid">
+              <button type="button" class="mod-btn ${del.tentativa ? "active" : ""}" data-mod="tentativa" data-h="${hIdx}" data-d="${dIdx}">
+                Tentativa (Art. 42)
+                <small>Villarino: -1/2 mín, -1/3 máx</small>
+              </button>
+              <button type="button" class="mod-btn ${del.partSec ? "active" : ""}" data-mod="partSec" data-h="${hIdx}" data-d="${dIdx}">
+                Part. secundario (Art. 46)
+                <small>Villarino: -1/2 mín, -1/3 máx</small>
+              </button>
+              <button type="button" class="mod-btn ${del.art41bis && permite41 ? "active" : ""}" data-mod="art41bis" data-h="${hIdx}" data-d="${dIdx}" ${!permite41 ? "disabled" : ""}>
+                Arma de fuego (41 bis)
+                <small>${permite41 ? "+1/3 mínimo y máximo" : "No aplicable al tipo"}</small>
+              </button>
+              <button type="button" class="mod-btn ${del.art41quater && permite41q ? "active" : ""}" data-mod="art41quater" data-h="${hIdx}" data-d="${dIdx}" ${!permite41q ? "disabled" : ""}>
+                Menores (41 quater)
+                <small>${permite41q ? "+1/3 mínimo y máximo" : "No aplicable"}</small>
+              </button>
+            </div>
+
+            ${calc ? `<div class="delito-preview">Escala individual: ${formatEscala(calc)}</div>` : ""}
+          `;
+
+          // Wire combo events
+          const comboWrap = delBox.querySelector(".combo-wrap");
+          const trigger = comboWrap.querySelector(".combo-trigger");
+          const panel = comboWrap.querySelector(".combo-panel");
+          const searchInput = comboWrap.querySelector(".combo-search-input");
+          const countEl = comboWrap.querySelector(".combo-count");
+          const listEl = comboWrap.querySelector(".combo-list");
+
+          const populateList = (q) => {
+            const { countText, html } = buildComboOptionsHTML(q, del.catalogoId);
+            countEl.textContent = countText;
+            listEl.innerHTML = html;
+            listEl.querySelectorAll(".combo-item").forEach((btn) => {
+              btn.addEventListener("click", () => {
+                const chosenId = btn.dataset.id;
+                del.catalogoId = chosenId;
+                const chosenObj = getCatalogoItem(chosenId);
+                if (chosenObj && (!chosenObj.permite41bis || chosenObj.perpetua)) {
+                  del.art41bis = false;
+                }
+                if (chosenObj && chosenObj.perpetua) {
+                  del.art41quater = false;
+                }
+                closeAllCombos();
+                render();
+              });
+            });
+          };
+
+          trigger.addEventListener("click", (ev) => {
+            ev.stopPropagation();
+            const isOpen = panel.classList.contains("open");
+            closeAllCombos();
+            if (!isOpen) {
+              panel.classList.add("open");
+              trigger.classList.add("open");
+              searchInput.value = "";
+              populateList("");
+              setTimeout(() => searchInput.focus(), 20);
+            }
+          });
+
+          searchInput.addEventListener("input", (ev) => {
+            populateList(ev.target.value);
+          });
+
+          // Wire custom fields
+          delBox.querySelectorAll("[data-cf]").forEach((inp) => {
+            const field = inp.dataset.cf;
+            const evtName = inp.type === "checkbox" ? "change" : "input";
+            inp.addEventListener(evtName, (ev) => {
+              if (inp.type === "checkbox") {
+                del[field] = ev.target.checked;
+                render();
+              } else {
+                del[field] = ev.target.value;
+                // Update preview inline without losing focus
+                const prev = delBox.querySelector(".delito-preview");
+                const updated = calcularDelito(del);
+                if (prev && updated) {
+                  prev.textContent = `Escala individual: ${formatEscala(updated)}`;
+                }
+              }
+            });
+          });
+
+          // Wire modifiers
+          delBox.querySelectorAll(".mod-btn").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              if (btn.disabled) return;
+              const mod = btn.dataset.mod;
+              del[mod] = !del[mod];
+              render();
+            });
+          });
+
+          // Wire remove delito
+          const remDelBtn = delBox.querySelector(".btn-remove-delito");
+          if (remDelBtn) {
+            remDelBtn.addEventListener("click", () => {
+              hecho.delitos.splice(dIdx, 1);
+              render();
+            });
+          }
+
+          delList.appendChild(delBox);
+        });
+
+        // Wire add ideal
+        card.querySelector("[data-add-ideal]").addEventListener("click", () => {
+          hecho.delitos.push(createDelito());
+          render();
+        });
+
+        // Wire remove hecho
+        const remHechoBtn = card.querySelector("[data-remove-hecho]");
+        if (remHechoBtn) {
+          remHechoBtn.addEventListener("click", () => {
+            hechos.splice(hIdx, 1);
+            render();
+          });
+        }
+
+        container.appendChild(card);
+      });
+    }
+
+    let ultimoTextoResumen = "";
+
+    function mostrarResultado() {
+      const res = calcularTodo();
+      const card = document.getElementById("resultCard");
+      const scaleEl = document.getElementById("resultScale");
+      const alertsEl = document.getElementById("resultAlerts");
+      const breakdownEl = document.getElementById("resultBreakdown");
+
+      if (!res) {
+        alert("Seleccioná al menos un delito para calcular la escala penal.");
+        return;
+      }
+
+      scaleEl.textContent = formatEscala(res.final);
+
+      // Alertas procesales
+      const alerts = [];
+      if (res.final.perpetua) {
+        alerts.push({ cls: "alert-danger", txt: "Pena de prisión perpetua (absorción conforme Art. 56 CP)." });
+      } else {
+        if (Math.round(res.final.min) <= D.a(3)) {
+          alerts.push({ cls: "alert-ok", txt: "El mínimo no supera los 3 años: admite en abstracto condena de ejecución condicional (Art. 26 CP)." });
+        } else {
+          alerts.push({ cls: "alert-warn", txt: "El mínimo supera los 3 años: pena de cumplimiento efectivo (Art. 26 CP)." });
+        }
+        if (res.topeAplicado) {
+          alerts.push({ cls: "alert-warn", txt: "La suma de máximos excedió el límite legal y se recortó al tope de 50 años (Art. 55 CP)." });
+        }
+      }
+
+      alertsEl.innerHTML = alerts.map((a) => `<div class="alert-pill ${a.cls}">${a.txt}</div>`).join("");
+
+      // Desglose paso a paso y texto copiable
+      const lines = ["CÁLCULO DE ESCALA PENAL (C.P. ARGENTINO)", "----------------------------------------"];
+      let bdHtml = "";
+
+      res.hechosRes.forEach((hr) => {
+        const subLines = hr.delitos.map((d) => {
+          const notas = d.notas.length ? ` [${d.notas.join(" · ")}]` : "";
+          return `• ${d.nombre}${notas} → ${formatEscala(d)}`;
+        });
+
+        const tituloHecho = hr.esIdeal
+          ? `<strong>Hecho ${hr.numero} (Concurso Ideal · Art. 54):</strong> absorbe ${formatEscala(hr.escala)}`
+          : `<strong>Hecho ${hr.numero}:</strong> ${formatEscala(hr.escala)}`;
+
+        bdHtml += `
+          <div class="breakdown-item">
+            <div>${tituloHecho}</div>
+            <div style="margin-top:4px; color:#5c677d; font-size:0.8rem;">${subLines.join("<br>")}</div>
+          </div>
+        `;
+
+        lines.push(`Hecho ${hr.numero}${hr.esIdeal ? " (Concurso Ideal - Art. 54 CP)" : ""}:`);
+        subLines.forEach((s) => lines.push("  " + s));
+        if (hr.esIdeal) lines.push(`  → Escala absorbente del Hecho ${hr.numero}: ${formatEscala(hr.escala)}`);
+      });
+
+      if (res.esReal) {
+        const notaReal = res.final.perpetua
+          ? "Concurso Real (Arts. 55 y 56 CP): concurre prisión perpetua, absorbiendo las restantes escalas."
+          : `Concurso Real (Art. 55 CP): mínimo mayor (${formatDias(res.final.min)}) y suma aritmética de los máximos${res.topeAplicado ? " con tope legal de 50 años" : ` (${formatDias(res.final.max)})`}.`;
+        bdHtml += `<div class="breakdown-item"><strong>Integración final:</strong> ${notaReal}</div>`;
+        lines.push("");
+        lines.push(notaReal);
+      }
+
+      lines.push("");
+      lines.push(`ESCALA PENAL RESULTANTE: ${formatEscala(res.final).toUpperCase()}`);
+      ultimoTextoResumen = lines.join("\n");
+
+      breakdownEl.innerHTML = bdHtml;
+      card.classList.add("visible");
+      card.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+
+    document.getElementById("btnAddHecho").addEventListener("click", () => {
+      hechos.push(createHecho());
+      render();
+    });
+
+    document.getElementById("btnCalcular").addEventListener("click", mostrarResultado);
+
+    document.getElementById("btnLimpiar").addEventListener("click", () => {
+      hechos = [createHecho()];
+      document.getElementById("resultCard").classList.remove("visible");
+      render();
+    });
+
+    document.getElementById("btnCopiar").addEventListener("click", async () => {
+      if (!ultimoTextoResumen) return;
+      const btn = document.getElementById("btnCopiar");
+      try {
+        await navigator.clipboard.writeText(ultimoTextoResumen);
+        btn.textContent = "Resumen copiado";
+        setTimeout(() => { btn.textContent = "Copiar resumen para escrito"; }, 1800);
+      } catch {
+        const ta = document.createElement("textarea");
+        ta.value = ultimoTextoResumen;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+        btn.textContent = "Resumen copiado";
+        setTimeout(() => { btn.textContent = "Copiar resumen para escrito"; }, 1800);
+      }
+    });
+
+    // Inicializar con Hecho 1
+    hechos = [createHecho()];
+    render();
+  </script>
+
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js');
+      });
+    }
+  </script>
+</body>
+</html>
